@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diabetic Retinopathy Advanced Screening</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="page" id="landing">
+    <div class="landing-content">
+      <h1>Diabetic Retinopathy Detection <span class="badge">Advanced</span></h1>
+      <p class="subtitle">AI-powered, instant, and interactive screening for diabetic eye disease</p>
+      <div class="features">
+        <div class="feature"><span class="icon">🔬</span><span>AI-Driven</span></div>
+        <div class="feature"><span class="icon">⚡</span><span>Live Risk Preview</span></div>
+        <div class="feature"><span class="icon">📊</span><span>Visual Results</span></div>
+        <div class="feature"><span class="icon">🛡️</span><span>Private & Secure</span></div>
+      </div>
+      <button id="enterBtn">Start Advanced Screening</button>
+    </div>
+  </div>
+
+  <div class="page" id="formPage" style="display:none;">
+    <div class="form-container">
+      <h2>Patient Information</h2>
+      <div id="previousResultBox" style="display:none; margin-bottom: 25px;">
+        <h4>Previous Analysis</h4>
+        <div class="result-grid">
+          <div class="result-item"><span class="result-label">Stage:</span><span class="result-value" id="prevStage">-</span></div>
+          <div class="result-item"><span class="result-label">Prediction:</span><span class="result-value" id="prevPrediction">-</span></div>
+          <div class="result-item"><span class="result-label">Risk Level:</span><span class="result-value" id="prevRisk">-</span></div>
+          <div class="result-item"><span class="result-label">Accuracy:</span><span class="result-value" id="prevAccuracy">-</span></div>
+        </div>
+        <div class="result-description">
+          <p id="prevNodr">-</p>
+          <p id="prevChance">-</p>
+        </div>
+        <button id="hidePrevBtn" style="width:100%;background:#6c757d;">Hide Previous Result</button>
+      </div>
+      <p class="form-description">Fill in the details below. Hover <span class="help-icon">?</span> for help.</p>
+      <form id="patientForm" autocomplete="off">
+        <div class="form-section">
+          <h3>Basic Information</h3>
+          <label>Age: <input type="number" name="age" min="1" max="120" required aria-describedby="ageHelp" /><span class="help-icon" title="Patient's age in years.">?</span></label>
+          <label>Family History:
+            <select name="family" required aria-describedby="familyHelp">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+            <span class="help-icon" title="Does the patient have a family history of diabetes?">?</span>
+          </label>
+        </div>
+        <div class="form-section">
+          <h3>Eye Examination</h3>
+          <label>Eye Side:
+            <select name="eyeSide" required aria-describedby="eyeHelp">
+              <option>Right</option>
+              <option>Left</option>
+            </select>
+            <span class="help-icon" title="Which eye is being examined?">?</span>
+          </label>
+          <label>Eye Scan:
+            <input type="file" name="scan" accept="image/*" />
+            <span class="help-icon" title="Upload retinal scan image (JPG, PNG, etc.)">?</span>
+          </label>
+        </div>
+        <div class="form-section">
+          <h3>Medical Measurements</h3>
+          <label>Blood Pressure: <input type="text" name="bp" placeholder="Systolic/Diastolic" required aria-describedby="bpHelp" /><span class="help-icon" title="Format: Systolic/Diastolic (e.g., 120/80)">?</span></label>
+          <label>HbA1c: <input type="text" name="hba1c" placeholder="%" required aria-describedby="hba1cHelp" /><span class="help-icon" title="Hemoglobin A1c percentage (e.g., 7.2)">?</span></label>
+          <label>BMI: <input type="text" name="bmi" placeholder="kg/m²" required aria-describedby="bmiHelp" /><span class="help-icon" title="Body Mass Index (e.g., 25)">?</span></label>
+          <label>Glucose SD: <input type="text" name="glucose" placeholder="mg/dL" required aria-describedby="glucoseHelp" /><span class="help-icon" title="Standard deviation of glucose (e.g., 140)">?</span></label>
+          <label>Triglycerides: <input type="text" name="trig" placeholder="mg/dL" required aria-describedby="trigHelp" /><span class="help-icon" title="Triglyceride level (e.g., 180)">?</span></label>
+          <label>Microalbuminuria: <input type="text" name="micro" placeholder="mg/L" required aria-describedby="microHelp" /><span class="help-icon" title="Urinary microalbumin (e.g., 30)">?</span></label>
+        </div>
+        <div class="form-section">
+          <h3>Lifestyle Factors</h3>
+          <label>Smoking:
+            <select name="smoking" required aria-describedby="smokeHelp">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+            <span class="help-icon" title="Does the patient smoke?">?</span>
+          </label>
+          <label>Alcohol:
+            <select name="alcohol" required aria-describedby="alcoholHelp">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+            <span class="help-icon" title="Does the patient consume alcohol?">?</span>
+          </label>
+        </div>
+      </form>
+      <div class="live-preview">
+        <h4>Live Risk Preview</h4>
+        <div class="risk-bar-bg"><div class="risk-bar" id="liveRiskBar"></div></div>
+        <span id="liveRiskText">Fill the form to see estimated risk.</span>
+      </div>
+      <button id="predictBtn">Analyze Results</button>
+    </div>
+    <div class="result" id="resultBox" style="display:none;">
+      <h3>AI Prediction Results</h3>
+      <div class="prediction-results">
+        <div class="prediction-item">
+          <span class="checkbox">❑</span>
+          <span class="prediction-label">Stage:</span>
+          <span class="prediction-value" id="stage">-</span>
+        </div>
+        <div class="prediction-item">
+          <span class="checkbox">❑</span>
+          <span class="prediction-label">Prediction:</span>
+          <div class="prediction-description" id="prediction">-</div>
+        </div>
+        <div class="prediction-item">
+          <span class="checkbox">❑</span>
+          <span class="prediction-label">Risk:</span>
+          <span class="prediction-value" id="risk">-</span>
+        </div>
+        <div class="prediction-item">
+          <span class="checkbox">❑</span>
+          <span class="prediction-label">Progression Risk:</span>
+          <div class="prediction-description" id="chance">-</div>
+        </div>
+        <div class="prediction-item">
+          <span class="checkbox">❑</span>
+          <span class="prediction-label">Accuracy:</span>
+          <span class="prediction-value" id="accuracy">-</span>
+        </div>
+      </div>
+      <button id="newAnalysisBtn">New Analysis</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
